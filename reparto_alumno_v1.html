@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La crónica que te toca corregir</title>
+<style>
+:root{--red:#C8102E;--dark:#1B1B1F;--ink:#2B2B30;--gold:#E8B54A;--muted:#6B6B72;--border:#D8D8DC;--green:#1E7A45;--bg:#F5F5F7;--paper:#FFFDF8}
+*{box-sizing:border-box;margin:0}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.topbar{background:var(--dark);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tt{font-size:15px;font-weight:800;letter-spacing:.04em}.ts{font-size:11px;color:var(--gold);letter-spacing:.06em}
+.tbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;padding:7px 12px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:700}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 50px}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px}
+h1.q{font-size:22px;margin-bottom:6px}
+.hint{font-size:14.5px;color:var(--muted);line-height:1.5}
+.grupos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.gbtn{border:2px solid var(--border);background:#fff;border-radius:14px;padding:24px 10px;font:800 20px Arial,sans-serif;cursor:pointer;color:var(--dark)}
+.gbtn:hover{border-color:var(--red);color:var(--red)}
+.buscar{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:11px 12px;font-size:16px;font-family:inherit;margin:14px 0 8px}
+.nombres{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
+.nb{border:1.5px solid var(--border);background:#fff;border-radius:10px;padding:12px 14px;font:700 16px Arial,sans-serif;text-align:left;cursor:pointer;color:var(--ink)}
+.nb:hover{border-color:var(--red);color:var(--red)}
+.btn{border:none;padding:12px 18px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+.b-red{background:var(--red);color:#fff}.b-out{background:#fff;border:1.5px solid var(--border);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.toca{background:var(--dark);color:#fff;border-radius:14px;padding:16px 20px;margin-bottom:14px}
+.toca small{color:var(--gold);font-weight:800;letter-spacing:.06em;font-size:11.5px}
+.toca div{font-size:21px;font-weight:800;margin-top:3px}
+article{background:var(--paper);border:1px solid #EEE7D8;border-radius:14px;padding:26px 28px}
+article h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(23px,4vw,32px);line-height:1.15;color:var(--dark)}
+article h3{font-family:Georgia,serif;font-weight:normal;color:#55555C;font-size:18px;line-height:1.35;margin-top:10px}
+article .by{font-size:13.5px;color:var(--muted);border-top:1px solid #E6DFCF;border-bottom:1px solid #E6DFCF;padding:7px 0;margin:14px 0 18px}
+article p{font-family:Georgia,serif;font-size:17px;line-height:1.65;margin-bottom:14px}
+.espera{text-align:center;padding:30px 10px}
+.spin{width:34px;height:34px;border:4px solid var(--border);border-top-color:var(--red);border-radius:50%;margin:0 auto 14px;animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+.err{color:var(--red);font-weight:700;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--dark);color:#fff;padding:11px 18px;border-radius:10px;font-weight:700;transition:transform .25s}
+#toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="topbar"><div><div class="tt">LA CRÓNICA QUE TE TOCA</div><div class="ts">CORRECCIÓN ENTRE COMPAÑEROS</div></div><div id="tb"></div></div>
+<div class="wrap" id="app"></div>
+<div id="toast"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2600); }
+const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+async function api(accion, d) {
+  const r = await fetch("/api/reparto/" + accion, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
+  return r.json();
+}
+let YO = lsGet("reparto_alumno") || {};   // { grupo, id, nombre }
+const gUrl = new URLSearchParams(location.search).get("g");
+if (gUrl === "1" || gUrl === "2") { if (YO.grupo !== gUrl) YO = { grupo: gUrl }; }
+let espera = null, CRON = null;
+
+function barra(html) { $("tb").innerHTML = html || ""; }
+
+function pintarGrupo() {
+  barra();
+  $("app").innerHTML = `<div class="card"><h1 class="q">¿En qué grupo estás?</h1><p class="hint">Elige tu grupo para ver la lista de nombres.</p>
+    <div class="grupos"><button class="gbtn" data-g="1">Grupo 1</button><button class="gbtn" data-g="2">Grupo 2</button></div></div>`;
+  document.querySelectorAll(".gbtn").forEach((b) => b.onclick = () => { YO = { grupo: b.dataset.g }; lsSet("reparto_alumno", YO); pintarNombres(); });
+}
+
+async function pintarNombres() {
+  clearTimeout(espera);
+  barra(`<button class="tbtn" id="bG">Grupo ${YO.grupo} · cambiar</button>`);
+  $("bG").onclick = () => { YO = {}; lsSet("reparto_alumno", YO); pintarGrupo(); };
+  let d; try { d = await api("nombres", { grupo: YO.grupo }); } catch (e) { d = null; }
+  if (!d || !d.ok || !d.repartido) {
+    $("app").innerHTML = `<div class="card espera"><div class="spin"></div><h1 class="q">${d ? "Todavía no se han repartido las crónicas" : "Conectando con el servidor…"}</h1><p class="hint">Espera un momento, esta página se actualiza sola.</p></div>`;
+    espera = setTimeout(pintarNombres, 4000); return;
+  }
+  $("app").innerHTML = `<div class="card"><h1 class="q">¿Quién eres?</h1><p class="hint">Busca tu nombre y púlsalo. Si no estás en la lista, díselo al profesor.</p>
+    <input class="buscar" id="bus" placeholder="Escribe tu nombre…" autocomplete="off"><div class="nombres" id="lis"></div></div>`;
+  const pinta = () => {
+    const t = $("bus").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const l = d.nombres.filter((n) => !t || n.autor.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(t));
+    $("lis").innerHTML = l.length ? l.map((n) => `<button class="nb" data-id="${esc(n.id)}">${esc(n.autor)}</button>`).join("") : '<p class="hint">No hay ningún nombre así.</p>';
+    $("lis").querySelectorAll(".nb").forEach((b) => b.onclick = () => {
+      if (!confirm("¿Eres " + b.textContent + "?")) return;
+      YO = { grupo: YO.grupo, id: b.dataset.id, nombre: b.textContent }; lsSet("reparto_alumno", YO); pintarCronica();
+    });
+  };
+  $("bus").oninput = pinta; pinta();
+}
+
+async function pintarCronica() {
+  clearTimeout(espera);
+  barra(`<button class="tbtn" id="bN">No soy ${esc(YO.nombre || "yo")}</button>`);
+  $("bN").onclick = () => { YO = { grupo: YO.grupo }; lsSet("reparto_alumno", YO); pintarNombres(); };
+  let d; try { d = await api("mia", { grupo: YO.grupo, id: YO.id }); } catch (e) { d = null; }
+  if (!d) { $("app").innerHTML = `<div class="card espera"><div class="spin"></div><h1 class="q">Conectando con el servidor…</h1></div>`; espera = setTimeout(pintarCronica, 4000); return; }
+  if (!d.ok) { YO = { grupo: YO.grupo }; lsSet("reparto_alumno", YO); toast(d.error === "no encuentro tu nombre en el reparto" ? "El reparto ha cambiado, busca otra vez tu nombre" : d.error); return pintarNombres(); }
+  CRON = d.cronica;
+  const ps = CRON.texto.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+  $("app").innerHTML = `<div class="toca"><small>${esc(YO.nombre).toUpperCase()}, TE TOCA CORREGIR LA CRÓNICA DE</small><div>${esc(CRON.autor)}</div></div>
+    <div class="row" style="margin:0 0 14px"><button class="btn b-red" id="bCor">Corregirla en «Corrige la crónica»</button><button class="btn b-out" id="bCop">Copiar el texto</button></div>
+    <article><h2>${esc(CRON.titulo || "Sin titular")}</h2>${CRON.subtitulo ? "<h3>" + esc(CRON.subtitulo) + "</h3>" : ""}
+      <div class="by"><b>${esc(CRON.autor)}</b></div>${ps.map((p) => "<p>" + esc(p) + "</p>").join("")}</article>`;
+  $("bCor").onclick = () => {
+    const prev = lsGet("corrige_v3");
+    if (prev && prev.empezado && prev.autor && prev.autor !== CRON.autor && !confirm("Tienes empezada en este navegador la corrección de " + prev.autor + ". Si sigues, se cambia por la de " + CRON.autor + ". ¿Seguir?")) return;
+    if (!(prev && prev.empezado && prev.autor === CRON.autor && prev.texto === CRON.texto))
+      lsSet("corrige_v3", { autor: CRON.autor, titulo: CRON.titulo, subtitulo: CRON.subtitulo, texto: CRON.texto, empezado: true });
+    location.href = "/corrige_cronica_v4.html";
+  };
+  $("bCop").onclick = async () => {
+    const t = [CRON.titulo, CRON.subtitulo, "", ...ps].filter((x, i) => x || i === 2).join("\n");
+    try { await navigator.clipboard.writeText(t); toast("Texto copiado"); } catch (e) { toast("No se ha podido copiar, selecciónalo a mano"); }
+  };
+}
+
+if (!YO.grupo) pintarGrupo(); else if (!YO.id) pintarNombres(); else pintarCronica();
+</script>
+</body>
+</html>

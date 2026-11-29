@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reparto de crónicas · Profesor</title>
+<style>
+:root{--red:#C8102E;--dark:#1B1B1F;--ink:#2B2B30;--gold:#E8B54A;--muted:#6B6B72;--border:#D8D8DC;--green:#1E7A45;--bg:#F5F5F7;--paper:#FFFDF8}
+*{box-sizing:border-box;margin:0}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.topbar{background:var(--dark);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tt{font-size:16px;font-weight:800;letter-spacing:.04em}.ts{font-size:11px;color:var(--gold);letter-spacing:.06em}
+.tabs{display:flex;gap:6px}
+.tab{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 16px;border-radius:8px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:700}
+.tab.on{background:var(--red);border-color:var(--red)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;align-self:start}
+.ph{background:var(--dark);color:#fff;padding:10px 16px;font-size:12.5px;font-weight:800;letter-spacing:.06em;display:flex;justify-content:space-between;gap:10px}
+.ph span{color:var(--gold)}
+.pb{padding:16px}
+.hint{font-size:14px;color:var(--muted);line-height:1.5}
+.drop{border:2px dashed var(--border);border-radius:12px;padding:22px;text-align:center;cursor:pointer;color:var(--muted);font-size:14.5px;line-height:1.5;margin-top:10px}
+.drop.on,.drop:hover{border-color:var(--red);color:var(--red);background:#FFF6F7}
+.drop b{color:var(--ink)}
+.btn{border:none;padding:11px 16px;border-radius:10px;font-size:14.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.b-red{background:var(--red);color:#fff}.b-dark{background:var(--dark);color:#fff}
+.b-out{background:#fff;border:1.5px solid var(--border);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th{text-align:left;font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;padding:6px 6px;border-bottom:1.5px solid var(--border)}
+td{padding:7px 6px;border-bottom:1px solid #ECECEF;vertical-align:middle}
+td input{width:100%;border:1.5px solid transparent;border-radius:7px;padding:6px 8px;font:inherit;font-weight:700;background:transparent}
+td input:hover{border-color:var(--border)}td input:focus{outline:none;border-color:var(--dark);background:#fff}
+.tit{color:var(--muted);font-size:13px;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{border:1px solid var(--border);background:#fff;border-radius:7px;padding:4px 9px;font:700 12px Arial,sans-serif;cursor:pointer;color:var(--muted)}
+.mini:hover{color:var(--red);border-color:var(--red)}
+.pocas{color:var(--red);font-weight:700}
+.vacio{color:var(--muted);font-size:14px;padding:14px 0}
+.ok{color:var(--green);font-weight:800}.no{color:#B0B0B6}
+.flecha{color:var(--red);font-weight:800;padding:0 4px}
+.qrbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+#qr{background:#fff;border:1px solid var(--border);border-radius:10px;padding:6px}
+.url{font-family:Consolas,monospace;font-size:15px;font-weight:700;word-break:break-all;color:var(--dark)}
+.estado{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:20px;letter-spacing:.04em}
+.e-si{background:#E3F2E9;color:var(--green)}.e-no{background:#FBEFD6;color:#9A6200}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--dark);color:#fff;padding:11px 18px;border-radius:10px;font-weight:700;transition:transform .25s;z-index:20}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--border);border-radius:14px;padding:26px}
+.login h1{font-size:22px;margin-bottom:6px}.login input{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:11px 12px;font-size:16px;margin:14px 0 10px;font-family:inherit}
+.err{color:var(--red);font-weight:700;min-height:18px;font-size:14px}
+dialog{border:none;border-radius:14px;padding:0;max-width:760px;width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:18px}.dlg label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+.dlg input,.dlg textarea{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:9px 11px;font-size:15px;font-family:inherit}
+.dlg textarea{min-height:260px;line-height:1.5;resize:vertical}
+.grande{position:fixed;inset:0;background:var(--dark);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;z-index:30;text-align:center;padding:20px}
+.grande.on{display:flex}
+.grande h2{font-size:clamp(26px,4vw,46px)}.grande .url{color:var(--gold);font-size:clamp(22px,3vw,38px)}
+.grande .url{font-size:clamp(34px,6vw,80px)}
+.falta td{color:var(--muted)}.falta td input{color:var(--muted);text-decoration:line-through}
+.vino{width:18px;height:18px;accent-color:var(--green);cursor:pointer}
+.sinc{color:#9A6200;font-size:12.5px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<dialog id="dlg"><div class="ph">CRÓNICA <span id="dlgN"></span></div><div class="dlg">
+  <label for="dA">Autor</label><input id="dA">
+  <label for="dT">Titular</label><input id="dT">
+  <label for="dS">Subtítulo</label><input id="dS">
+  <label for="dX">Texto (un párrafo por línea)</label><textarea id="dX"></textarea>
+  <div class="row"><button class="btn b-red" id="dOk">Guardar</button><button class="btn b-out" id="dNo">Cancelar</button></div>
+</div></dialog>
+<div class="grande" id="grande"><h2 id="gT"></h2><div class="url" id="gU"></div><button class="btn b-out" id="gX">Cerrar</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const words = (s) => String(s || "").split(/\s+/).filter((w) => /[0-9A-Za-zÀ-ÿ]/.test(w)).length;
+const nid = () => Math.random().toString(36).slice(2, 10);
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2600); }
+let CLAVE = ""; try { CLAVE = sessionStorage.getItem("reparto_clave") || ""; } catch (e) {}
+let GRUPO = "1", E = null, poll = null;
+
+async function api(accion, datos) {
+  const r = await fetch("/api/reparto/" + accion, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ clave: CLAVE, grupo: GRUPO }, datos || {})) });
+  return r.json();
+}
+const urlAlumno = () => location.origin + "/reparto_alumno_v1.html?g=" + GRUPO;
+const urlCorta = () => location.host + "/reparto";
+
+// ── entrar ──
+function pintarLogin(msg) {
+  $("app").innerHTML = `<div class="login"><h1>Reparto de crónicas</h1><p class="hint">Panel del profesor. Escribe la clave para entrar.</p>
+    <input id="lc" type="password" placeholder="Clave" autofocus><button class="btn b-red" id="lb" style="width:100%">Entrar</button><div class="err" id="le">${esc(msg || "")}</div></div>`;
+  const go = async () => {
+    CLAVE = $("lc").value.trim();
+    try { const d = await api("entrar"); if (!d.ok) return $("le").textContent = "Clave incorrecta"; } catch (e) { return $("le").textContent = "No hay conexión con el servidor, espera un momento y vuelve a probar"; }
+    try { sessionStorage.setItem("reparto_clave", CLAVE); } catch (e) {}
+    arrancar();
+  };
+  $("lb").onclick = go; $("lc").onkeydown = (e) => { if (e.key === "Enter") go(); };
+}
+
+async function arrancar() {
+  const d = await api("estado").catch(() => null);
+  if (!d || !d.ok) return pintarLogin(d ? "Clave incorrecta" : "");
+  E = d.grupos; pintar();
+  clearInterval(poll);
+  poll = setInterval(async () => { const x = await api("estado").catch(() => null); if (x && x.ok && JSON.stringify(x.grupos) !== JSON.stringify(E)) { E = x.grupos; if (!$("dlg").open) { pintarTabla(); pintarReparto(); } } }, 5000);
+}
+
+// ── leer archivos ──
+function textoDocx(xml) {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  return [...doc.getElementsByTagNameNS(W, "p")].map((p) => [...p.getElementsByTagNameNS(W, "t")].map((t) => t.textContent).join("").trim()).filter(Boolean);
+}
+function desdeParrafos(ps, nombreArchivo) {
+  const c = { autor: "", titulo: "", subtitulo: "", texto: "" };
+  // formato de la Crónica guiada: cabecera, titular, subtítulo, «Nombre · fecha», cuerpo
+  if (ps.length && /^EL DEPORTIVO/i.test(ps[0])) {
+    ps = ps.slice(1);
+    c.titulo = ps.shift() || "";
+    const iBy = ps.findIndex((p, i) => i < 3 && / · \d{1,2} de [a-záéíóú]+ de \d{4}$/i.test(p));
+    if (iBy >= 0) { if (iBy === 1) c.subtitulo = ps[0]; c.autor = ps[iBy].replace(/ · .*$/, ""); ps = ps.slice(iBy + 1); }
+    c.texto = ps.join("\n");
+  } else { c.titulo = ps[0] || ""; c.texto = ps.slice(1).join("\n"); }
+  if (!c.autor || /^sin nombre$/i.test(c.autor)) c.autor = nombreArchivo;
+  return c;
+}
+function desdeHTML(html, nombreArchivo) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll("script,style").forEach((x) => x.remove());
+  const h1 = doc.querySelector("h1"), h2 = doc.querySelector("h1 + h2, article h2"), by = doc.querySelector(".by b");
+  if (h1) {
+    const raiz = doc.querySelector("article") || doc.body;
+    const ps = [...raiz.querySelectorAll("p")].map((p) => p.textContent.trim()).filter(Boolean);
+    return { autor: by && !/^sin nombre$/i.test(by.textContent.trim()) ? by.textContent.trim() : nombreArchivo, titulo: h1.textContent.trim(), subtitulo: h2 ? h2.textContent.trim() : "", texto: ps.join("\n") };
+  }
+  const ps = (doc.body ? doc.body.innerText || doc.body.textContent : "").split(/\n+/).map((s) => s.trim()).filter(Boolean);
+  return desdeParrafos(ps, nombreArchivo);
+}
+const limpiaNombre = (n) => n.replace(/\.[^.]+$/, "").replace(/^cronica[_-]?/i, "").replace(/[_-]+/g, " ").trim() || "Sin nombre";
+// carpeta de Moodle: «Nombre Apellidos_123456_assignsubmission_file_»
+const nombreMoodle = (ruta) => { const m = ruta.match(/(?:^|\/)([^\/_]+)_\d+_assignsubmission/); return m ? m[1].trim() : ""; };
+
+async function leerArchivo(nombre, datos, ruta) {
+  const ext = (nombre.match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
+  const autorM = nombreMoodle(ruta || "");
+  const base = autorM || limpiaNombre(nombre.split("/").pop());
+  let c = null;
+  if (ext === "docx") { const z = await JSZip.loadAsync(datos); const f = z.file("word/document.xml"); if (!f) return null; c = desdeParrafos(textoDocx(await f.async("string")), base); }
+  else if (ext === "html" || ext === "htm") c = desdeHTML(new TextDecoder().decode(datos), base);
+  else if (ext === "txt") c = desdeParrafos(new TextDecoder().decode(datos).split(/\n+/).map((s) => s.trim()).filter(Boolean), base);
+  else return null;
+  if (autorM) c.autor = autorM;
+  return c;
+}
+
+async function subir(files) {
+  const nuevas = [], fallos = [];
+  for (const f of files) {
+    const buf = new Uint8Array(await f.arrayBuffer());
+    if (/\.zip$/i.test(f.name)) {
+      let z; try { z = await JSZip.loadAsync(buf); } catch (e) { fallos.push(f.name); continue; }
+      for (const ruta of Object.keys(z.files)) {
+        const e = z.files[ruta]; if (e.dir || /(^|\/)(__MACOSX|\.)/.test(ruta)) continue;
+        try { const c = await leerArchivo(ruta, await e.async("uint8array"), ruta); if (c) nuevas.push(c); else fallos.push(ruta.split("/").pop()); } catch (err) { fallos.push(ruta.split("/").pop()); }
+      }
+    } else {
+      try { const c = await leerArchivo(f.name, buf, f.ruta || ""); if (c) nuevas.push(c); else if (!/^\./.test(f.name)) fallos.push(f.name); } catch (err) { fallos.push(f.name); }
+    }
+  }
+  if (!nuevas.length) return toast(fallos.length ? "No he podido leer ningún archivo (sirven Word .docx, HTML y .txt)" : "No hay archivos");
+  const G = E[GRUPO];
+  if (G.repartido && !confirm("Este grupo ya está repartido. Si añades crónicas se borra el reparto y hay que repartir otra vez. ¿Seguir?")) return;
+  const lista = G.cronicas.concat(nuevas.map((c) => Object.assign({ id: nid() }, c)));
+  await guardarLista(lista);
+  toast(nuevas.length + (nuevas.length === 1 ? " crónica añadida" : " crónicas añadidas") + (fallos.length ? " · sin leer: " + fallos.join(", ") : ""));
+}
+
+// carpetas arrastradas: se leen todos los archivos de dentro
+async function archivosSoltados(dt) {
+  const ents = [...dt.items].map((it) => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+  if (!ents.length) return [...dt.files];
+  const out = [];
+  const leer = (ent) => new Promise((ok) => {
+    if (ent.isFile) ent.file((f) => { out.push(Object.assign(f, { ruta: ent.fullPath.replace(/^\//, "") })); ok(); }, () => ok());
+    else { const rd = ent.createReader(), todos = []; const sig = () => rd.readEntries(async (l) => { if (!l.length) { for (const x of todos) await leer(x); ok(); } else { todos.push(...l); sig(); } }, () => ok()); sig(); }
+  });
+  for (const e of ents) await leer(e);
+  return out;
+}
+
+async function guardarLista(lista) {
+  const d = await api("guardar", { cronicas: lista });
+  if (!d.ok) return toast(d.error || "No se ha podido guardar");
+  E[GRUPO] = d.grupo; pintar();
+}
+
+// ── pantalla ──
+function pintar() {
+  $("app").innerHTML = `<div class="topbar"><div><div class="tt">REPARTO DE CRÓNICAS</div><div class="ts">CADA ALUMNO CORRIGE LA DE UN COMPAÑERO</div></div>
+    <div class="tabs"><button class="tab${GRUPO === "1" ? " on" : ""}" data-g="1">Grupo 1</button><button class="tab${GRUPO === "2" ? " on" : ""}" data-g="2">Grupo 2</button></div></div>
+    <div class="wrap">
+      <div class="panel"><div class="ph">1 · CRÓNICAS DEL GRUPO ${GRUPO}<span id="nC"></span></div><div class="pb">
+        <p class="hint">Arrastra la carpeta con las crónicas, el zip de Moodle o los archivos sueltos (Word .docx, HTML o .txt). El nombre del alumno sale de la firma de la crónica, de la carpeta de Moodle o del nombre del archivo, y puedes cambiarlo pinchando encima. Quita la marca de «Ha venido» a quien falte y añade a los que han venido sin crónica.</p>
+        <div class="drop" id="drop"><b>Arrastra aquí la carpeta o los archivos</b><br>o pulsa para elegir archivos</div>
+        <div class="row" style="margin-top:8px"><button class="btn b-out" id="bCarp">Elegir una carpeta</button></div>
+        <input type="file" id="fi" multiple accept=".zip,.docx,.html,.htm,.txt" hidden><input type="file" id="fc" webkitdirectory multiple hidden>
+        <div id="tabla"></div>
+        <div class="row"><button class="btn b-out" id="bSin">+ Ha venido sin crónica</button><button class="btn b-out" id="bMano">+ Pegar una crónica</button><button class="btn b-out" id="bVac">Vaciar el grupo</button></div>
+      </div></div>
+      <div class="panel"><div class="ph">2 · REPARTO <span id="eR"></span></div><div class="pb" id="rep"></div></div>
+    </div>`;
+  document.querySelectorAll(".tab").forEach((b) => b.onclick = () => { GRUPO = b.dataset.g; pintar(); });
+  const drop = $("drop"), fi = $("fi");
+  drop.onclick = () => fi.click();
+  fi.onchange = () => { subir([...fi.files]); fi.value = ""; };
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("on"); };
+  drop.ondragleave = () => drop.classList.remove("on");
+  drop.ondrop = async (e) => { e.preventDefault(); drop.classList.remove("on"); subir(await archivosSoltados(e.dataTransfer)); };
+  $("bCarp").onclick = () => $("fc").click();
+  $("fc").onchange = () => { subir([...$("fc").files].map((f) => Object.assign(f, { ruta: f.webkitRelativePath || f.name }))); $("fc").value = ""; };
+  $("bSin").onclick = async () => {
+    const n = (prompt("Nombre del alumno que ha venido sin crónica") || "").trim(); if (!n) return;
+    const G = E[GRUPO];
+    if (G.repartido && !confirm("Este grupo ya está repartido. Si lo añades se borra el reparto y hay que repartir otra vez. ¿Seguir?")) return;
+    guardarLista(G.cronicas.concat([{ id: nid(), autor: n, titulo: "", subtitulo: "", texto: "", sinCronica: true, vino: true }]));
+  };
+  $("bMano").onclick = () => editar(null);
+  $("bVac").onclick = async () => { if (!E[GRUPO].cronicas.length) return; if (!confirm("¿Borrar todas las crónicas y el reparto del grupo " + GRUPO + "?")) return; const d = await api("vaciar"); if (d.ok) { E[GRUPO] = d.grupo; pintar(); } };
+  pintarTabla(); pintarReparto();
+}
+
+function pintarTabla() {
+  const G = E[GRUPO];
+  $("nC").textContent = "";
+  if (!G.cronicas.length) { $("tabla").innerHTML = '<div class="vacio">Todavía no hay crónicas en este grupo.</div>'; return; }
+  const vinieron = G.cronicas.filter((c) => c.vino !== false).length, sinC = G.cronicas.filter((c) => c.sinCronica).length;
+  $("nC").textContent = (G.cronicas.length - sinC) + " crónicas · " + vinieron + " en clase";
+  $("tabla").innerHTML = `<table><thead><tr><th>Alumno</th><th>Titular</th><th>Palabras</th><th>Ha venido</th><th></th></tr></thead><tbody>${G.cronicas.map((c, i) => {
+    const n = words(c.texto);
+    return `<tr class="${c.vino === false ? "falta" : ""}"><td><input value="${esc(c.autor)}" data-i="${i}" class="aut"></td>
+      <td>${c.sinCronica ? '<span class="sinc">Sin crónica</span>' : `<div class="tit">${esc(c.titulo || "Sin titular")}</div>`}</td>
+      <td class="${!c.sinCronica && n < 100 ? "pocas" : ""}">${c.sinCronica ? "" : n}</td>
+      <td style="text-align:center"><input type="checkbox" class="vino" data-k="${i}"${c.vino === false ? "" : " checked"}${c.sinCronica ? " disabled" : ""}></td>
+      <td style="white-space:nowrap">${c.sinCronica ? "" : `<button class="mini" data-v="${i}">Ver</button> `}<button class="mini" data-x="${i}">Quitar</button></td></tr>`;
+  }).join("")}</tbody></table>`;
+  $("tabla").querySelectorAll(".vino").forEach((ch) => ch.onchange = () => {
+    const c = E[GRUPO].cronicas[+ch.dataset.k];
+    if (E[GRUPO].repartido && !confirm("Este grupo ya está repartido. Si cambias quién ha venido se borra el reparto y hay que repartir otra vez. ¿Seguir?")) { ch.checked = !ch.checked; return; }
+    editarEnServidor(c.id, { vino: ch.checked });
+  });
+  $("tabla").querySelectorAll(".aut").forEach((inp) => inp.onchange = () => {
+    const c = E[GRUPO].cronicas[+inp.dataset.i]; editarEnServidor(c.id, { autor: inp.value.trim() || "Sin nombre" });
+  });
+  $("tabla").querySelectorAll("[data-v]").forEach((b) => b.onclick = () => editar(+b.dataset.v));
+  $("tabla").querySelectorAll("[data-x]").forEach((b) => b.onclick = () => {
+    const G = E[GRUPO], c = G.cronicas[+b.dataset.x];
+    if (!confirm("¿Quitar la crónica de " + c.autor + "?" + (G.repartido ? " Se borra el reparto y hay que repartir otra vez." : ""))) return;
+    guardarLista(G.cronicas.filter((_, j) => j !== +b.dataset.x));
+  });
+}
+
+async function editarEnServidor(id, cambios) {
+  const d = await api("editar", Object.assign({ id }, cambios));
+  if (!d.ok) return toast(d.error || "No se ha podido guardar");
+  E[GRUPO] = d.grupo; pintarTabla(); pintarReparto(); toast("Guardado");
+}
+
+// ver, corregir o añadir una crónica a mano
+function editar(i) {
+  const c = i == null ? { autor: "", titulo: "", subtitulo: "", texto: "" } : E[GRUPO].cronicas[i];
+  $("dlgN").textContent = i == null ? "NUEVA" : c.autor.toUpperCase();
+  $("dA").value = c.autor; $("dT").value = c.titulo; $("dS").value = c.subtitulo; $("dX").value = c.texto;
+  $("dlg").showModal();
+  $("dNo").onclick = () => $("dlg").close();
+  $("dOk").onclick = async () => {
+    const n = { autor: $("dA").value.trim() || "Sin nombre", titulo: $("dT").value.trim(), subtitulo: $("dS").value.trim(), texto: $("dX").value.trim() };
+    if (i == null) {
+      if (!n.texto) return toast("Pega el texto de la crónica");
+      const G = E[GRUPO];
+      if (G.repartido && !confirm("Este grupo ya está repartido. Si añades una crónica se borra el reparto y hay que repartir otra vez. ¿Seguir?")) return;
+      $("dlg").close(); await guardarLista(G.cronicas.concat([Object.assign({ id: nid() }, n)]));
+    } else { $("dlg").close(); await editarEnServidor(c.id, n); }
+  };
+}
+
+function pintarReparto() {
+  const G = E[GRUPO], box = $("rep"); if (!box) return;
+  $("eR").innerHTML = G.repartido ? '<span class="estado e-si">REPARTIDO</span>' : '<span class="estado e-no">SIN REPARTIR</span>';
+  const porId = Object.fromEntries(G.cronicas.map((c) => [c.id, c]));
+  let h = "";
+  if (!G.repartido) {
+    const nCor = G.cronicas.filter((c) => c.vino !== false).length, nTex = G.cronicas.filter((c) => !c.sinCronica).length;
+    h += `<p class="hint">Cuando estén las crónicas y hayas marcado quién ha venido, pulsa «Repartir». Corrigen solo los que han venido, tengan crónica o no, y nadie se corrige a sí mismo. Primero se reparten las crónicas de los que están en clase y después las de los que faltan.</p>
+      <div class="row"><button class="btn b-red" id="bRep"${nCor < 1 || nTex < 1 ? " disabled" : ""}>Repartir</button></div>`;
+  } else {
+    const vistos = Object.keys(G.vistos || {}).length, cor = G.cronicas.filter((c) => G.asign[c.id]);
+    const usadas = new Set(Object.values(G.asign)), sinCor = G.cronicas.filter((c) => !c.sinCronica && !usadas.has(c.id));
+    h += `<p class="hint"><b>${vistos} de ${cor.length}</b> ya han abierto la crónica que les toca.</p>
+      <table><thead><tr><th>Corrige</th><th></th><th>La crónica de</th><th>Abierta</th></tr></thead><tbody>${
+        cor.slice().sort((a, b) => a.autor.localeCompare(b.autor, "es")).map((c) => { const o = porId[G.asign[c.id]];
+          return `<tr><td><b>${esc(c.autor)}</b></td><td class="flecha">→</td><td>${esc(o ? o.autor : "?")}</td><td>${G.vistos && G.vistos[c.id] ? '<span class="ok">✓</span>' : '<span class="no">—</span>'}</td></tr>`; }).join("")
+      }</tbody></table>${sinCor.length ? `<p class="hint" style="margin-top:10px">Se quedan sin corregir, porque hay más crónicas que alumnos en clase: <b>${sinCor.map((c) => esc(c.autor)).join(", ")}</b>.</p>` : ""}
+      <div class="row"><button class="btn b-out" id="bRep">Volver a repartir</button></div>`;
+  }
+  h += `<div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px"><div class="hint" style="font-weight:700">Los alumnos entran desde su ordenador en</div><div class="url" style="margin:6px 0 10px;font-size:19px">${esc(urlCorta())}</div><button class="btn b-dark" id="bGr">Enseñar en grande</button></div>`;
+  box.innerHTML = h;
+  $("bRep").onclick = async () => {
+    if (G.repartido && !confirm("¿Repartir otra vez? A cada alumno le puede tocar otra crónica distinta de la que ya ha abierto.")) return;
+    const d = await api("repartir"); if (!d.ok) return toast(d.error); E[GRUPO] = d.grupo; pintarReparto(); toast("Crónicas repartidas");
+  };
+  $("bGr").onclick = () => { $("gT").textContent = "Grupo " + GRUPO + " · entra desde tu ordenador y abre la crónica que te toca corregir"; $("gU").textContent = urlCorta(); $("grande").classList.add("on"); };
+}
+$("gX").onclick = () => $("grande").classList.remove("on");
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("grande").classList.remove("on"); });
+
+if (CLAVE) arrancar(); else pintarLogin();
+</script>
+</body>
+</html>
