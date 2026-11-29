@@ -110,7 +110,7 @@ async function pintarCronica() {
     if (prev && prev.empezado && prev.autor && prev.autor !== CRON.autor && !confirm("Tienes empezada en este navegador la corrección de " + prev.autor + ". Si sigues, se cambia por la de " + CRON.autor + ". ¿Seguir?")) return;
     if (!(prev && prev.empezado && prev.autor === CRON.autor && prev.texto === CRON.texto))
       lsSet("corrige_v3", { autor: CRON.autor, titulo: CRON.titulo, subtitulo: CRON.subtitulo, texto: CRON.texto, empezado: true });
-    location.href = "/corrige_cronica_v4.html";
+    location.href = "/corrige_cronica_v5.html";
   };
   $("bCop").onclick = async () => {
     const t = [CRON.titulo, CRON.subtitulo, "", ...ps].filter((x, i) => x || i === 2).join("\n");
