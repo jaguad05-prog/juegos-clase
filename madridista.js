@@ -40,16 +40,16 @@ const FOTOS = [
 // escribible: los equipos tienen un cuadro para escribir su respuesta.
 // formato: libre (un cuadro), titular (título y subtítulo), noticia (título, subtítulo y texto) o tuit.
 // modo: votan (los equipos votan 3-2-1 y los tres más votados avanzan 3, 2 y 1) o profesor (el profesor da de 0 a 3 casillas a cada equipo).
-// minPalabras: en las pruebas que se votan, las respuestas con menos palabras no entran en la votación.
+// minPalabras: las respuestas con menos palabras no se pueden enviar y, en las pruebas que se votan, no entran en la votación.
 // Las pruebas de proyector (el himno) dan 1 casilla solo a los equipos que el profesor marca como participantes.
 let PRUEBAS = [
   { id: 'p1', v: 1, escribible: true, modo: 'votan', formato: 'titular', texto: 'Os pido una previa del Real Madrid - Real Sociedad.\nPero tenéis que basarla en un jugador de la Real Sociedad buscando un dato o algo que pueda ser noticia.\nHay que hacer un título y un subtítulo.' },
   { id: 'p2', v: 1, escribible: true, modo: 'profesor', formato: 'libre', texto: 'Tienes que conseguir un correo o un teléfono con el que se podría llamar a una de las jugadoras de la selección nacional de fútbol sala.' },
-  { id: 'p3', v: 1, escribible: true, modo: 'profesor', formato: 'noticia', texto: 'Tenéis que encontrar a alguien (no valen compañeros) que se identifique y os cuente el momento deportivo que más le emocionó (tenéis que grabar su voz).\nHacer título, subtítulo y el primer párrafo de 100 palabras que tiene que ser una escena, no una narración.' },
+  { id: 'p3', v: 1, escribible: true, modo: 'profesor', minPalabras: 120, formato: 'noticia', texto: 'Tenéis que encontrar a alguien (no valen compañeros) que se identifique y os cuente el momento deportivo que más le emocionó (tenéis que grabar su voz).\nHacer título, subtítulo y el primer párrafo de 100 palabras que tiene que ser una escena, no una narración.' },
   { id: 'himno', v: 1, escribible: false, soloProyector: true, video: '/madridista_himno.mp4', texto: 'Tenéis que cantar el himno del Real Madrid.' },
-  { id: 'p5', v: 1, escribible: true, modo: 'profesor', formato: 'noticia', texto: 'Me tenéis que vender un reportaje de un deportista al que se pueda llamar y hablar con él.\nNecesito tema y modo de contacto.\nO un reportaje de deportes con un protagonista al que llamar.' },
+  { id: 'p5', v: 1, escribible: true, modo: 'profesor', minPalabras: 120, formato: 'noticia', texto: 'Me tenéis que vender un reportaje de un deportista al que se pueda llamar y hablar con él.\nNecesito tema y modo de contacto.\nO un reportaje de deportes con un protagonista al que llamar.' },
   { id: 'p7', v: 1, escribible: true, modo: 'votan', formato: 'tuit', texto: 'Tenéis que escribir un tuit respondiendo a esta declaración inventada de Gavi y buscando la polémica:\n«Jamás sería del Madrid, son unos lloricas increíbles».' },
-  { id: 'p6', v: 1, escribible: true, modo: 'votan', minPalabras: 250, formato: 'noticia', texto: 'Me tenéis que hacer una crónica de esta carrera de 250 palabras.\nTítulo, subtítulo, primer párrafo y texto.' }
+  { id: 'p6', v: 1, escribible: true, modo: 'votan', minPalabras: 120, formato: 'noticia', texto: 'Me tenéis que hacer una crónica de esta carrera de 120 palabras.\nTítulo, subtítulo, primer párrafo y texto.' }
 ];
 
 // Las pruebas editadas desde el panel se guardan en data/madridista_pruebas.json (se pierden si Render vuelve a desplegar).
