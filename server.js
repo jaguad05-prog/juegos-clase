@@ -111,7 +111,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   // direcciones cortas de La gran carrera madridista (llevan siempre a la última versión)
-  const corto = { "/noticia": "/noticia_alumno_v1.html", "/noticia/profesor": "/noticia_profesor_v1.html", "/carrera-madridista": "/madridista_pantalla_v10.html", "/carrera-madridista/proyector": "/madridista_pantalla_v10.html", "/carrera-madridista/equipo": "/madridista_equipo_v10.html", "/elige-parrafo": "/elige_parrafo_pantalla_v2.html", "/elige-parrafo/alumno": "/elige_parrafo_alumno_v2.html", "/reparto": "/reparto_alumno_v1.html", "/reparto/profesor": "/reparto_profesor_v1.html" };
+  const corto = { "/noticia": "/noticia_alumno_v2.html", "/noticia/profesor": "/noticia_profesor_v1.html", "/carrera-madridista": "/madridista_pantalla_v10.html", "/carrera-madridista/proyector": "/madridista_pantalla_v10.html", "/carrera-madridista/equipo": "/madridista_equipo_v10.html", "/elige-parrafo": "/elige_parrafo_pantalla_v2.html", "/elige-parrafo/alumno": "/elige_parrafo_alumno_v2.html", "/reparto": "/reparto_alumno_v1.html", "/reparto/profesor": "/reparto_profesor_v1.html" };
   const cp = url.pathname.replace(/\/+$/, "").toLowerCase();
   if (corto[cp]) { res.writeHead(302, { Location: corto[cp], "Cache-Control": "no-store" }); return res.end(); }
   if (url.pathname === "/salud") { res.writeHead(200, { "Content-Type": "text/plain" }); return res.end("ok"); }
