@@ -43,13 +43,13 @@ const FOTOS = [
 // minPalabras: las respuestas con menos palabras no se pueden enviar y, en las pruebas que se votan, no entran en la votación.
 // Las pruebas de proyector (el himno) dan 1 casilla solo a los equipos que el profesor marca como participantes.
 let PRUEBAS = [
-  { id: 'p1', v: 1, escribible: true, modo: 'votan', formato: 'titular', texto: 'Os pido una previa del Real Madrid - Real Sociedad.\nPero tenéis que basarla en un jugador de la Real Sociedad buscando un dato o algo que pueda ser noticia.\nHay que hacer un título y un subtítulo.' },
-  { id: 'p2', v: 1, escribible: true, modo: 'votan', formato: 'libre', texto: 'Tienes que conseguir un correo o un teléfono con el que se podría llamar a una de las jugadoras de la selección nacional de fútbol sala.' },
-  { id: 'p3', v: 1, escribible: true, modo: 'votan', minPalabras: 120, formato: 'noticia', texto: 'Tenéis que encontrar a alguien (no valen compañeros) que se identifique y os cuente el momento deportivo que más le emocionó (tenéis que grabar su voz).\nHacer título, subtítulo y el primer párrafo de 100 palabras que tiene que ser una escena, no una narración.' },
+  { id: 'p1', v: 1, escribible: true, modo: 'votan', minutos: 7, formato: 'titular', texto: 'Os pido una previa del Barcelona - Atlético de Madrid.\nPero tenéis que basarla en un jugador del Barcelona o del Atlético buscando un dato o algo que pueda ser noticia.\nHay que hacer un título y un subtítulo.' },
+  { id: 'p2', v: 1, escribible: true, modo: 'votan', minutos: 10, formato: 'libre', texto: 'Tenéis que conseguir un correo o un teléfono con el que se podría llamar a un ciclista paralímpico que participó en el Mundial de Apeldoorn.' },
+  { id: 'p3', v: 1, escribible: true, modo: 'votan', minPalabras: 120, minutos: 15, formato: 'noticia', texto: 'Tenéis que encontrar a alguien (no valen compañeros) que se identifique y os cuente el momento deportivo que más le emocionó (tenéis que grabar su voz).\nHacer título, subtítulo y un texto de 120 palabras que empiece con una escena, no con una narración.' },
   { id: 'himno', v: 1, escribible: false, soloProyector: true, video: '/madridista_himno.mp4', texto: 'Tenéis que cantar el himno del Real Madrid.' },
   { id: 'p5', v: 1, escribible: true, modo: 'votan', minPalabras: 120, formato: 'noticia', texto: 'Me tenéis que vender un reportaje de un deportista al que se pueda llamar y hablar con él.\nNecesito tema y modo de contacto.\nO un reportaje de deportes con un protagonista al que llamar.' },
   { id: 'p7', v: 1, escribible: true, modo: 'votan', formato: 'tuit', texto: 'Tenéis que escribir un tuit respondiendo a esta declaración inventada de Gavi y buscando la polémica:\n«Jamás sería del Madrid, son unos lloricas increíbles».' },
-  { id: 'p6', v: 1, escribible: true, modo: 'votan', minPalabras: 120, formato: 'noticia', texto: 'Me tenéis que hacer una crónica de esta carrera de 120 palabras.\nTítulo, subtítulo, primer párrafo y texto.' }
+  { id: 'p6', v: 1, escribible: true, modo: 'votan', minPalabras: 120, minutos: 15, formato: 'noticia', texto: 'Me tenéis que hacer una crónica de esta carrera de 120 palabras.\nTítulo, subtítulo, primer párrafo y texto.' }
 ];
 
 // Las pruebas editadas desde el panel se guardan en data/madridista_pruebas.json (se pierden si Render vuelve a desplegar).
@@ -62,7 +62,7 @@ function guardarPruebas(lista) {
   const limpia = lista.slice(0, 40).map((p, i) => {
     const proy = p.tipo === 'proyector';
     return { id: String(p.id || ('n' + Date.now() + i)).slice(0, 40), v: 1, escribible: !proy, soloProyector: proy,
-      modo: p.tipo === 'profesor' ? 'profesor' : 'votan', minPalabras: Math.max(0, Math.min(3000, parseInt(p.minPalabras, 10) || 0)), formato: ['libre', 'titular', 'noticia', 'tuit'].includes(p.formato) ? p.formato : 'libre',
+      modo: p.tipo === 'profesor' ? 'profesor' : 'votan', minPalabras: Math.max(0, Math.min(3000, parseInt(p.minPalabras, 10) || 0)), minutos: Math.max(0, Math.min(120, parseInt(p.minutos, 10) || 0)), formato: ['libre', 'titular', 'noticia', 'tuit'].includes(p.formato) ? p.formato : 'libre',
       video: String(p.video || '').slice(0, 300), texto: String(p.texto || '').slice(0, 3000), activa: p.activa !== false };
   }).filter(p => p.texto.trim());
   if (!limpia.length) return false;
@@ -144,6 +144,8 @@ function siguiente() {
     const p = sacar('prueba');
     if (!p) { S.n--; return terminar(); }
     S.ronda = { n: S.n, tipo, prueba: p, abierta: true, etapa: p.escribible ? 'escribir' : 'unica', respuestas: {}, votos: {}, puntos: {}, premios: {} };
+    // con tiempo: al acabar los minutos se cierra la escritura y se pasa sola a la votación
+    if (p.escribible && p.minutos > 0) { S.ronda.finTs = Date.now() + p.minutos * 60000; S.timer = setTimeout(cerrar, p.minutos * 60000); }
   }
   S.fase = tipo;
   emitir();
@@ -243,7 +245,8 @@ function vista(rol, eqId) {
       base.revelado = !r.abierta;
     } else {
       const p = r.prueba;
-      base.prueba = { id: p.id, v: p.v, escribible: p.escribible, soloProyector: !!p.soloProyector, formato: p.formato || 'libre', modo: p.modo || 'votan', minPalabras: p.minPalabras || 0 };
+      base.prueba = { id: p.id, v: p.v, escribible: p.escribible, soloProyector: !!p.soloProyector, formato: p.formato || 'libre', modo: p.modo || 'votan', minPalabras: p.minPalabras || 0, minutos: p.minutos || 0 };
+      if (r.etapa === 'escribir' && r.finTs) base.finTs = r.finTs;
       if (prof || !p.soloProyector) base.prueba.texto = p.texto;
       if (prof && p.video) base.prueba.video = p.video;
       base.etapa = r.etapa;
