@@ -15,6 +15,7 @@ const io = {
 const CLAVE = process.env.CLAVE_PANEL || 'madrid';
 const META = Number(process.env.META) || 26;
 const TIEMPO_FOTO = Number(process.env.TIEMPO_FOTO) || 45;
+const AVANCE_PRIMEROS = 3; // casillas que avanzan los primeros en las pruebas «los primeros avanzan»
 
 // Las fotos tienen nombres opacos (f01...) para que no se pueda adivinar quién es mirando el archivo.
 const FOTOS = [
@@ -39,7 +40,7 @@ const FOTOS = [
 // soloProyector: los alumnos no ven el texto, solo lo ve quien tenga abierto el panel (el proyector).
 // escribible: los equipos tienen un cuadro para escribir su respuesta.
 // formato: libre (un cuadro), titular (título y subtítulo), noticia (título, subtítulo y texto) o tuit.
-// modo: votan (los equipos votan 3-2-1 y los tres más votados avanzan 3, 2 y 1), primeros (como las fotos: avanza 1 casilla la mitad de los equipos que antes envían) o profesor (el profesor da de 0 a 3 casillas a cada equipo).
+// modo: votan (los equipos votan 3-2-1 y los tres más votados avanzan 3, 2 y 1), primeros (como las fotos: avanza 3 casillas la mitad de los equipos que antes envían) o profesor (el profesor da de 0 a 3 casillas a cada equipo).
 // minPalabras: las respuestas con menos palabras no se pueden enviar y, en las pruebas que se votan, no entran en la votación.
 // Las pruebas de proyector (el himno) dan 1 casilla solo a los equipos que el profesor marca como participantes.
 let PRUEBAS = [
@@ -47,7 +48,7 @@ let PRUEBAS = [
   { id: 'p2', v: 1, escribible: true, modo: 'primeros', minutos: 10, formato: 'libre', texto: 'Tenéis que conseguir un correo o un teléfono con el que se podría llamar a un ciclista paralímpico que participó en el Mundial de Apeldoorn.' },
   { id: 'p3', v: 1, escribible: true, modo: 'votan', minPalabras: 120, minutos: 15, formato: 'noticia', texto: 'Tenéis que encontrar a alguien (no valen compañeros) que se identifique y os cuente el momento deportivo que más le emocionó (tenéis que grabar su voz).\nHacer título, subtítulo y un texto de 120 palabras que empiece con una escena, no con una narración.' },
   { id: 'himno', v: 1, escribible: false, soloProyector: true, video: '/madridista_himno.mp4', texto: 'Tenéis que cantar el himno del Real Madrid.' },
-  { id: 'p5', v: 1, escribible: true, modo: 'votan', minPalabras: 120, formato: 'noticia', texto: 'Me tenéis que vender un reportaje de un deportista al que se pueda llamar y hablar con él.\nNecesito tema y modo de contacto.\nO un reportaje de deportes con un protagonista al que llamar.' },
+  { id: 'p5', v: 1, escribible: true, modo: 'primeros', minPalabras: 120, formato: 'noticia', texto: 'Me tenéis que vender un reportaje de un deportista al que se pueda llamar y hablar con él.\nNecesito tema y modo de contacto.\nO un reportaje de deportes con un protagonista al que llamar.' },
   { id: 'p7', v: 1, escribible: true, modo: 'votan', formato: 'tuit', texto: 'Tenéis que escribir un tuit respondiendo a esta declaración inventada de Gavi y buscando la polémica:\n«Jamás sería del Madrid, son unos lloricas increíbles».' },
   { id: 'p6', v: 1, escribible: true, modo: 'votan', minPalabras: 120, minutos: 15, formato: 'noticia', texto: 'Me tenéis que hacer una crónica de esta carrera de 120 palabras.\nTítulo, subtítulo, primer párrafo y texto.' }
 ];
@@ -204,7 +205,7 @@ function cerrar() {
     return emitir();
   }
   if (r.tipo === 'prueba' && r.etapa === 'escribir' && r.prueba.modo === 'primeros') {
-    r.orden.slice(0, r.cupo).forEach(id => { r.premios[id] = 1; });
+    r.orden.slice(0, r.cupo).forEach(id => { r.premios[id] = AVANCE_PRIMEROS; });
   } else if (r.tipo === 'prueba' && r.etapa === 'escribir' && r.prueba.modo !== 'profesor') {
     r.etapa = 'votar';
     if (todosVotaron()) return cerrar();
@@ -249,7 +250,7 @@ function vista(rol, eqId) {
       const p = r.prueba;
       base.prueba = { id: p.id, v: p.v, escribible: p.escribible, soloProyector: !!p.soloProyector, formato: p.formato || 'libre', modo: p.modo || 'votan', minPalabras: p.minPalabras || 0, minutos: p.minutos || 0 };
       if (r.etapa === 'escribir' && r.finTs) base.finTs = r.finTs;
-      if (p.modo === 'primeros') { base.orden = r.orden; base.cupo = r.cupo; }
+      if (p.modo === 'primeros') { base.orden = r.orden; base.cupo = r.cupo; base.avance = AVANCE_PRIMEROS; }
       if (prof || !p.soloProyector) base.prueba.texto = p.texto;
       if (prof && p.video) base.prueba.video = p.video;
       base.etapa = r.etapa;
@@ -312,7 +313,7 @@ io.on('connection', sock => {
       emitir();
     } else if (r.prueba.escribible && r.etapa === 'escribir') {
       r.respuestas[e.id] = texto;
-      if (r.prueba.modo === 'primeros' && texto.trim() && !r.orden.includes(e.id)) {
+      if (r.prueba.modo === 'primeros' && texto.trim() && !r.orden.includes(e.id) && palabras(texto) >= (r.prueba.minPalabras || 0)) {
         r.orden.push(e.id);
         if (r.orden.length >= r.cupo) { emitir(); return cerrar(); }
       }
