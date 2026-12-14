@@ -44,12 +44,12 @@ const FOTOS = [
 // minPalabras: las respuestas con menos palabras no se pueden enviar y, en las pruebas que se votan, no entran en la votación.
 // Las pruebas de proyector (el himno) dan 1 casilla solo a los equipos que el profesor marca como participantes.
 let PRUEBAS = [
-  { id: 'p1', v: 1, escribible: true, modo: 'votan', minutos: 7, formato: 'titular', texto: 'Os pido una previa del Barcelona - Atlético de Madrid.\nPero tenéis que basarla en un jugador del Barcelona o del Atlético buscando un dato o algo que pueda ser noticia.\nHay que hacer un título y un subtítulo.' },
+  { id: 'p1', v: 1, escribible: true, modo: 'votan', minutos: 7, formato: 'titular', texto: 'Os pido una previa del Ávila - Real Madrid.\nPero tenéis que basarla en un jugador del Ávila o del Real Madrid buscando un dato o algo que pueda ser noticia.\nHay que hacer un título y un subtítulo.' },
   { id: 'p2', v: 1, escribible: true, modo: 'primeros', minutos: 10, formato: 'libre', texto: 'Tenéis que conseguir un correo o un teléfono con el que se podría llamar a un ciclista paralímpico que participó en el Mundial de Apeldoorn.' },
-  { id: 'p3', v: 1, escribible: true, modo: 'votan', minPalabras: 120, minutos: 15, formato: 'noticia', texto: 'Tenéis que encontrar a alguien (no valen compañeros) que se identifique y os cuente el momento deportivo que más le emocionó (tenéis que grabar su voz).\nHacer título, subtítulo y un texto de 120 palabras que empiece con una escena, no con una narración.' },
   { id: 'himno', v: 1, escribible: false, soloProyector: true, video: '/madridista_himno.mp4', texto: 'Tenéis que cantar el himno del Real Madrid.' },
-  { id: 'p5', v: 1, escribible: true, modo: 'primeros', formato: 'libre', texto: 'Me tenéis que vender un reportaje de un deportista al que se pueda llamar y hablar con él.\nNecesito tema y modo de contacto.\nO un reportaje de deportes con un protagonista al que llamar.' },
   { id: 'p7', v: 1, escribible: true, modo: 'votan', formato: 'tuit', texto: 'Tenéis que escribir un tuit respondiendo a esta declaración inventada de Gavi y buscando la polémica:\n«Jamás sería del Madrid, son unos lloricas increíbles».' },
+  { id: 'p3', v: 1, escribible: true, modo: 'votan', minPalabras: 120, minutos: 15, formato: 'noticia', texto: 'Tenéis que encontrar a alguien (no valen compañeros) que se identifique y os cuente el momento deportivo que más le emocionó (tenéis que grabar su voz).\nHacer título, subtítulo y un texto de 120 palabras que empiece con una escena, no con una narración.' },
+  { id: 'p5', v: 1, escribible: true, modo: 'primeros', formato: 'libre', texto: 'Me tenéis que vender un reportaje de un deportista al que se pueda llamar y hablar con él.\nNecesito tema y modo de contacto.\nO un reportaje de deportes con un protagonista al que llamar.' },
   { id: 'p6', v: 1, escribible: true, modo: 'votan', minPalabras: 120, minutos: 15, formato: 'noticia', texto: 'Me tenéis que hacer una crónica de esta carrera de 120 palabras.\nTítulo, subtítulo, primer párrafo y texto.' }
 ];
 
